@@ -15,7 +15,7 @@ import { useSyncExternalStore } from 'react';
 import { friendlyError, friendlyProviderError } from '../../../shared/friendly-error.ts';
 import { isComposerTypingRecently } from '../lib/composerTypingActivity';
 import { settleRunningThinking } from '../lib/thinkingSettlement';
-import { promotableDraftIds } from '../lib/draftPromotion';
+import { hiddenPlaceholderDbIds, promotableDraftIds } from '../lib/draftPromotion';
 import { toast } from '../components/ui/toast';
 import { playCompletionChime } from '../lib/chime';
 import { pushAgentIntent } from './agentIntents';
@@ -155,9 +155,16 @@ function rebuildCombinedList(): void {
   const visibleDrafts = Array.from(drafts.values())
     .filter((d) => draftHasDialogue(d.item.id) && !dbIds.has(d.item.id))
     .map((d) => d.item);
+  // 空草稿的 prewarm 占位行同样不显示：建草稿即预落的零消息行在首条消息
+  // 发出前不该出现在侧栏（2026-11-24 用户实报，判定见 lib/draftPromotion）
+  const hiddenDbIds = hiddenPlaceholderDbIds({
+    draftIds: drafts.keys(),
+    hasDialogue: draftHasDialogue,
+    dbIds,
+  });
   // 置顶段最前（服务端已按 pinned/sortOrder 排好），草稿其次，其余按更新时间
-  const pinned = sessionList.filter((s) => s.pinned);
-  const rest = sessionList.filter((s) => !s.pinned);
+  const pinned = sessionList.filter((s) => s.pinned && !hiddenDbIds.has(s.id));
+  const rest = sessionList.filter((s) => !s.pinned && !hiddenDbIds.has(s.id));
   combinedList = [...pinned, ...visibleDrafts, ...rest];
 }
 

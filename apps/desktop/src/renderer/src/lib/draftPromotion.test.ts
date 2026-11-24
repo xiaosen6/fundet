@@ -4,7 +4,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { promotableDraftIds } from './draftPromotion.ts';
+import { hiddenPlaceholderDbIds, promotableDraftIds } from './draftPromotion.ts';
 
 describe('promotableDraftIds（草稿转正）', () => {
   it('有对话且 DB 已有同 id 行 → 转正（摘草稿）', () => {
@@ -55,6 +55,52 @@ describe('promotableDraftIds（草稿转正）', () => {
     assert.deepEqual(
       promotableDraftIds({ draftIds: [], hasDialogue: () => true, dbIds: new Set(['a']) }),
       [],
+    );
+  });
+});
+
+describe('hiddenPlaceholderDbIds（空草稿占位行隐藏）', () => {
+  it('空草稿已预落 DB 行 → 隐藏该行（新建未发言不出现在侧栏）', () => {
+    assert.deepEqual(
+      [...hiddenPlaceholderDbIds({
+        draftIds: ['a'],
+        hasDialogue: () => false,
+        dbIds: new Set(['a']),
+      })].sort(),
+      ['a'],
+    );
+  });
+
+  it('草稿一旦有对话 → 不再隐藏（首条消息后 DB 行正常显示）', () => {
+    assert.deepEqual(
+      [...hiddenPlaceholderDbIds({
+        draftIds: ['a'],
+        hasDialogue: () => true,
+        dbIds: new Set(['a']),
+      })],
+      [],
+    );
+  });
+
+  it('草稿没落库（prewarm 失败/未启用）→ 无可隐藏；非草稿的 DB 行不受影响', () => {
+    assert.deepEqual(
+      [...hiddenPlaceholderDbIds({
+        draftIds: ['a'],
+        hasDialogue: () => false,
+        dbIds: new Set(['z']),
+      })],
+      [],
+    );
+  });
+
+  it('多草稿各判各的', () => {
+    assert.deepEqual(
+      [...hiddenPlaceholderDbIds({
+        draftIds: ['a', 'b', 'c'],
+        hasDialogue: (id) => id === 'b',
+        dbIds: new Set(['a', 'b', 'z']),
+      })].sort(),
+      ['a'],
     );
   });
 });

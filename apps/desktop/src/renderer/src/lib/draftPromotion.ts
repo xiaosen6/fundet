@@ -25,3 +25,19 @@ export function promotableDraftIds(input: DraftPromotionInput): string[] {
   }
   return out;
 }
+
+/**
+ * 空草稿对应的 DB 占位行 id（侧栏应隐藏的行）。
+ *
+ * prewarm 在建草稿时就预落 sessions 行（占位标题零消息），侧栏会把这行当
+ * 普通会话显示——用户还没说话就多出一个「新对话」框（2026-11-24 用户实报，
+ * 期望：输入并发送后才出现）。与 promotableDraftIds 互补：那个摘「已转正」
+ * 的草稿，这个藏「还没开张」的占位行；首条消息一到 hasDialogue 翻真即解除。
+ */
+export function hiddenPlaceholderDbIds(input: DraftPromotionInput): Set<string> {
+  const out = new Set<string>();
+  for (const id of input.draftIds) {
+    if (!input.hasDialogue(id) && input.dbIds.has(id)) out.add(id);
+  }
+  return out;
+}
