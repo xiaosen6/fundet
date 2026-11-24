@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundet 生态架构图</title>
+<style>
+:root{
+  --accent:#c8102e;
+  --bg:#f4f3ee;
+  --surface:#fdfdf8;
+  --card:#ffffff;
+  --board:#e4e4df;
+  --chip:#eeeee9;
+  --text:#1a1a1a;
+  --text-2:#5c5c57;
+  --text-3:#8a8a84;
+  --ok:#1f8a5b;
+  --ok-bg:#e6f4ec;
+  --plan:#b25e00;
+  --plan-bg:#fdf0e0;
+  --todo:#4a5fc1;
+  --todo-bg:#e9ecf9;
+  --shadow:0 1px 2px rgba(26,26,26,.05),0 6px 18px rgba(26,26,26,.06);
+  --r:12px;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);
+  font:14px/1.55 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  padding:32px 28px 64px;
+}
+.wrap{max-width:1480px;margin:0 auto}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:600}
+h1 b{color:var(--accent);font-style:italic}
+.sub{color:var(--text-2);margin:0 0 20px;max-width:860px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 22px;padding:12px 16px;background:var(--surface);border:1px solid var(--board);border-radius:var(--r)}
+.legend b{font-weight:600;font-size:12px;color:var(--text-2);margin-right:4px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:2px 9px;border-radius:999px;white-space:nowrap;line-height:18px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{color:var(--ok);background:var(--ok-bg)}
+.tag.plan{color:var(--plan);background:var(--plan-bg)}
+.tag.todo{color:var(--todo);background:var(--todo-bg)}
+.tag.ext{color:var(--text-2);background:var(--chip)}
+.tag.ext::before{border-radius:1px}
+canvas{width:100%;display:block}
+/* ---------- layers ---------- */
+.layer{position:relative;border:1px solid var(--board);border-radius:14px;background:var(--surface);padding:40px 22px 20px;margin-top:18px;box-shadow:var(--shadow)}
+.layer>h2{position:absolute;left:18px;top:-13px;margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-2);background:var(--surface);padding:2px 10px;border:1px solid var(--board);border-radius:999px}
+.layer>h2 i{font-style:normal;color:var(--text-3);margin-left:8px;font-weight:400}
+.grid{display:grid;gap:14px}
+.n{position:relative;background:var(--card);border:1px solid var(--board);border-radius:var(--r);padding:13px 14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.n:hover{border-color:var(--text-3);box-shadow:var(--shadow);transform:translateY(-1px)}
+.n.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+.n h3{margin:0 0 5px;font-size:14px;font-weight:600;line-height:1.35;padding-right:96px}
+.n .tag{position:absolute;top:12px;right:12px}
+.n p{margin:0;color:var(--text-2);font-size:12px;padding-right:4px}
+.n .how{margin-top:8px;font:11px/1.5 var(--mono);color:var(--text-3);word-break:break-all}
+.n.hq{background:linear-gradient(180deg,#fff,#fdf7f7)}
+.n.core{background:linear-gradient(180deg,#fff,#fdf3f4);border-color:#e8c4ca}
+.n.svc{background:#fbfbf8}
+/* columns */
+.cols-5{grid-template-columns:repeat(5,1fr)}
+.cols-4{grid-template-columns:repeat(4,1fr)}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-2{grid-template-columns:repeat(2,1fr)}
+.span-2{grid-column:span 2}
+/* arrows between layers */
+.flow{display:flex;align-items:center;justify-content:center;gap:26px;margin:10px 0;color:var(--text-3);font-size:11px}
+.flow span{display:inline-flex;align-items:center;gap:6px}
+.flow svg{width:14px;height:14px}
+/* side-by-side detail */
+.detail{margin-top:18px;background:var(--surface);border:1px solid var(--board);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);min-height:120px;position:sticky;bottom:14px;z-index:5}
+.detail h3{margin:0 0 6px;font-size:15px}
+.detail p{margin:0 0 8px;color:var(--text-2)}
+.detail dl{display:grid;grid-template-columns:88px 1fr;gap:5px 14px;margin:10px 0 0;font-size:12px}
+.detail dt{color:var(--text-3)}
+.detail dd{margin:0;color:var(--text)}
+.detail code{font:11.5px var(--mono);background:var(--chip);padding:1px 6px;border-radius:4px}
+/* questions */
+.qs{margin-top:30px}
+.qs h2{font-size:18px;margin:0 0 12px}
+.qs ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.qs li{color:var(--text-2)}
+.qs li b{color:var(--text);font-weight:600}
+.qs li em{font-style:normal;color:var(--accent)}
+@media (max-width:1100px){.cols-5{grid-template-columns:repeat(3,1fr)}.cols-4{grid-template-columns:repeat(2,1fr)}.span-2{grid-column:span 1}}
+@media (max-width:720px){.cols-5,.cols-4,.cols-3,.cols-2{grid-template-columns:1fr}body{padding:20px 14px 48px}.n.hq.span-2{grid-column:span 1}}
+@media (max-width:900px){.detail{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1><b>Fundet</b> 生态架构图</h1>
+<p class="sub">一个公司、多个工厂：总部 Skill 平台统一分发，每个工厂各自一套知识库服务器；客户端侧所有能力统一经 MCP / CLI / API 接入 Buddy（Fundet 桌面端）。</p>
+
+<div class="legend">
+  <b>图例</b>
+  <span class="tag ok">已上线（0.3.54）</span>
+  <span class="tag plan">方案已定，待立项</span>
+  <span class="tag todo">规划中（待建）</span>
+  <span class="tag ext">外部系统</span>
+  <span style="margin-left:auto;font-size:12px;color:var(--text-3)">点击任一节点查看接入方式与说明</span>
+</div>
+
+<!-- ================= 用户层 ================= -->
+<section class="layer">
+<h2>① 用户与入口 <i>Who &amp; Where</i></h2>
+<div class="grid cols-4">
+  <div class="n" data-k="buddy"><h3>Fundet 桌面端（Buddy）</h3><span class="tag ok">已上线</span><p>总部与各工厂员工装机；本地优先，模型 BYOK</p></div>
+  <div class="n" data-k="im"><h3>IM 机器人</h3><span class="tag ok">已上线</span><p>微信 / 企微 / 飞书 / 钉钉里指挥 Buddy</p></div>
+  <div class="n" data-k="imwecom"><h3>企微自建应用</h3><span class="tag plan">B 路线待立项</span><p>审批、订会议室、全组织推送</p></div>
+  <div class="n" data-k="print"><h3>打印 / 外设</h3><span class="tag todo">规划中</span><p>自然语言驱动本机打印、扫描等</p></div>
+</div>
+</section>
+
+<div class="flow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v14M6 12l6 6 6-6"/></svg> MCP / CLI / API</span></div>
+
+<!-- ================= 客户端核心 ================= -->
+<section class="layer">
+<h2>② Buddy 内核 <i>Agent Core</i></h2>
+<div class="grid cols-3">
+  <div class="n core" data-k="core"><h3>Pi Agent 运行时</h3><span class="tag ok">已上线</span><p>pi --mode rpc 子进程；工具调用、流式输出、权限三档</p><div class="how">会话 → agent-core → pi</div></div>
+  <div class="n core" data-k="bridge"><h3>MCP 桥（连接器总线）</h3><span class="tag ok">已上线</span><p>按会话装配工具，命名 mcp__&lt;连接器&gt;__&lt;工具&gt;</p><div class="how">mcp-bridge.ts · 只读自动放行 / 写操作确认</div></div>
+  <div class="n core" data-k="skill"><h3>技能加载器</h3><span class="tag ok">已上线</span><p>~/.agents/skills；官方技能 + SkillHub 集市</p><div class="how">wecomcli-* / dingtalk-*</div></div>
+</div>
+</section>
+
+<div class="flow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v14M6 12l6 6 6-6"/></svg> 连接器</span></div>
+
+<!-- ================= 连接器 ================= -->
+<section class="layer">
+<h2>③ 连接器层 <i>Connectors</i></h2>
+<div class="grid cols-4">
+  <div class="n" data-k="c-office"><h3>办公 CLI</h3><span class="tag ok">已上线</span><p>企业微信 wecom-cli（默认）/ 钉钉 dws 可切换</p><div class="how">CLI 型 · 进程树击杀 · 命令确认闸</div></div>
+  <div class="n" data-k="c-kb"><h3>知识库检索</h3><span class="tag ok">已上线</span><p>本地知识库 + 企业文档（钉钉/企微）</p><div class="how">knowledge MCP · dingtalk_kb_search / wecom_doc_search</div></div>
+  <div class="n" data-k="c-ragflow"><h3>RAGFlow 连接器</h3><span class="tag plan">方案已定，待立项</span><p>线上知识库检索 + 个人上传；每人自己的 API Key</p><div class="how">API 型 · retrieval 接口 · 按 Key 自动过滤权限</div></div>
+  <div class="n" data-k="c-wecomapi"><h3>企微自建应用 API</h3><span class="tag plan">B 路线待立项</span><p>提交审批 / 会议室 / 应用消息 / 代建日程</p><div class="how">API 型 · corpid+secret · access_token 2h 刷新</div></div>
+  <div class="n" data-k="c-search"><h3>联网搜索</h3><span class="tag ok">已上线</span><p>Tavily / Brave / 博查 / 智谱</p><div class="how">search MCP · web_search</div></div>
+  <div class="n" data-k="c-image"><h3>生图</h3><span class="tag ok">已上线</span><p>自建网关 Qwen-Image</p><div class="how">fundet-imagegen MCP · generate_image</div></div>
+  <div class="n" data-k="c-mem"><h3>记忆</h3><span class="tag ok">已上线</span><p>全局仓 + 项目仓两层</p><div class="how">fundet-memory MCP · 渐进式发现</div></div>
+  <div class="n" data-k="c-auto"><h3>浏览器 / 电脑操作</h3><span class="tag ok">已上线</span><p>托管 Chrome、cua-driver（默认关）</p><div class="how">兜底手段：无接口的系统也能操作</div></div>
+</div>
+</section>
+
+<div class="flow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v14M6 12l6 6 6-6"/></svg> 网络</span></div>
+
+<!-- ================= 总部 ================= -->
+<section class="layer">
+<h2>④ 总部侧 <i>Headquarters · 跨工厂共享</i></h2>
+<div class="grid cols-4">
+  <div class="n hq span-2" data-k="hq-skill"><h3>总部 Skill 平台</h3><span class="tag todo">规划中（待建）</span><p>统一分发技能：公共流程、标准 SOP、各工厂提交的技能审核上架；Buddy 端一键安装 / 更新</p><div class="how">形态待定：SkillHub 兼容服务端（客户端地址需改成可配置）· 审核流 · 版本与灰度</div></div>
+  <div class="n hq" data-k="hq-rag"><h3>总部知识库（RAGFlow）</h3><span class="tag ext">已搭建</span><p>公司级制度、跨工厂通用知识</p><div class="how">RAGFlow · Wiki · 向量库</div></div>
+  <div class="n hq" data-k="hq-wecom"><h3>企业微信组织</h3><span class="tag ext">已有</span><p>按「总部与各工厂在同一企业」画的，待你确认；自建应用配可见范围</p></div>
+</div>
+</section>
+
+<div class="flow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg> 总部 Skill 下发 → 各工厂</span></div>
+
+<!-- ================= 工厂 ================= -->
+<section class="layer">
+<h2>⑤ 工厂侧 <i>每个工厂一套，互相隔离</i></h2>
+<div class="grid cols-3">
+  <div class="n svc" data-k="f-a"><h3>工厂 A · 知识库服务器</h3><span class="tag ext">已搭建</span><p>工艺文件、设备手册、厂内 SOP</p><div class="how">RAGFlow · Wiki · 向量库 · 本厂权限</div></div>
+  <div class="n svc" data-k="f-b"><h3>工厂 B · 知识库服务器</h3><span class="tag ext">已搭建</span><p>同上，数据不出厂</p><div class="how">RAGFlow · Wiki · 向量库 · 本厂权限</div></div>
+  <div class="n svc" data-k="f-c"><h3>工厂 C · 知识库服务器</h3><span class="tag ext">已搭建</span><p>同上，数据不出厂</p><div class="how">RAGFlow · Wiki · 向量库 · 本厂权限</div></div>
+</div>
+<div class="grid cols-3" style="margin-top:14px">
+  <div class="n svc" data-k="f-up"><h3>个人知识上传</h3><span class="tag plan">随 RAGFlow 连接器</span><p>员工在本厂库上传自己的文档</p><div class="how">走 RAGFlow 文档 API · 权限由 Key 天然收口</div></div>
+  <div class="n svc" data-k="f-skill"><h3>工厂 Skill 提交</h3><span class="tag todo">随总部平台</span><p>各厂把本厂技能提交总部审核后上架</p><div class="how">建议：按工厂命名空间 + 审核状态</div></div>
+  <div class="n svc" data-k="f-print"><h3>厂内设备</h3><span class="tag todo">规划中</span><p>打印机、扫描仪等本机/局域网外设</p><div class="how">OS 型 · 本机执行 · 物理动作必确认</div></div>
+</div>
+</section>
+
+<!-- ================= 接入选型 ================= -->
+<section class="layer">
+<h2>⑥ 图文生态 app 接入选型 <i>按对方能给出什么，选接入形态</i></h2>
+<div class="grid cols-4">
+  <div class="n" data-k="x-mcp"><h3>MCP 型</h3><span class="tag ok">首选 · 零改动</span><p>对方（或我们替对方）给这个 app 做一个 MCP Server，写清楚有哪些工具、参数是什么</p><div class="how">远程 streamable-HTTP 地址 或 本地 stdio 命令 · 设置 → MCP 里加一条</div></div>
+  <div class="n" data-k="x-cli"><h3>CLI 型</h3><span class="tag plan">要写适配层</span><p>对方只有命令行工具时，照办公 CLI（dws / wecom-cli）的做法包一层</p><div class="how">安装器 + 登录态 + 技能说明书 + 命令确认闸</div></div>
+  <div class="n" data-k="x-api"><h3>API / SDK 型</h3><span class="tag plan">要写连接器</span><p>对方有接口文档时，在 Fundet 主进程里写连接器，把接口包成 MCP 工具</p><div class="how">API 客户端 + 若干工具 + 凭据进 safeStorage</div></div>
+  <div class="n" data-k="x-none"><h3>无接口 / 只有网页</h3><span class="tag todo">兜底</span><p>老系统不开接口时，用浏览器 / 电脑操作去点界面</p><div class="how">Fundet 零改动 · 慢且脆，只当过渡</div></div>
+</div>
+</section>
+
+<!-- ================= detail ================= -->
+<div class="detail" id="detail">
+  <h3>点击上方任一节点</h3>
+  <p>这里会显示该节点的接入方式、当前状态与关键设计点。</p>
+</div>
+
+<!-- ================= questions ================= -->
+<section class="qs">
+<h2>需要和你讨论的问题</h2>
+<ol>
+  <li><b>总部 Skill 平台用什么形态？</b>——Buddy 端的技能集市客户端目前写死指向公网 api.skillhub.cn。要指向总部自己的平台，需要两件事：把这个地址改成可配置（一处小改）+ 一个协议兼容的服务端。<em>服务端是私有化部署现成的、还是自己写，以及各厂提交的技能谁来审，需要你定。</em></li>
+  <li><b>一个员工跨工厂怎么办？</b>——比如总部的人要查工厂 A 和工厂 B 的知识。这是两件事：① 网络通不通（各厂服务器在内网、VPN 还是公网）；② 用谁的 Key——给他多个 Key 自己切换，还是总部做一层汇聚？<em>按人 Key 的方案下，一人多 Key 需要一个切换界面。</em></li>
+  <li><b>各厂 RAGFlow 版本和 API 一致吗？</b>——同一套连接器要同时对接总部和各厂的 RAGFlow，版本不同 retrieval 接口可能有差异。<em>建议先给我一个厂的地址 + 测试 Key，我按真实接口做。</em></li>
+  <li><b>「图文生态 app」具体指哪些？</b>——我先按「公司自己的业务系统」理解（比如订单、报价、生产工单、ERP 这类，以你的清单为准），在图里留了第 ⑥ 栏「接入选型」：对方能给 MCP 就零改动，只有 CLI 或接口文档也能接。<em>有清单和接口文档的话一并给我，我把它们逐个填进连接器层。</em></li>
+  <li><b>企微自建应用的可见范围</b>——审批和订会议室需要管理员建应用并授权模板。是全组织一个应用，还是每个工厂各自一个？<em>这影响 corpid/secret 是一个还是多个。</em></li>
+</ol>
+</section>
+</div>
+
+<script>
+(function(){
+  var D={
+    buddy:{t:'Fundet 桌面端（Buddy）',s:'已上线 · v0.3.54',d:'Electron 37 + React 19 + Pi 运行时。本地优先：会话、记忆、知识库索引都在本机；模型用用户自己的 Key。',rows:[['接入','所有连接器统一经 MCP 桥装配给模型'],['安全','权限三档；写操作与物理动作必确认'],['数据','SQLite + safeStorage，凭据不出本机']]},
+    im:{t:'IM 机器人',s:'已上线',d:'微信 / 企微 / 飞书 / 钉钉四个渠道，在聊天软件里指挥 Buddy。与「办公工作台」互补：工作台是 Buddy 替你操作平台，IM 是你在平台里使唤 Buddy。',rows:[['身份','个人凭证，只存本机'],['限制','电脑开着 Fundet 才在线']]},
+    imwecom:{t:'企微自建应用',s:'B 路线 · 方案已拍板，待立项',d:'企业微信开放平台的服务端 API。补上 CLI 拿不到的能力：提交审批、订会议室、给任意成员推应用消息、代建日程。',rows:[['接口','oa/applyevent · oa/meetingroom/book · message/push'],['前提','管理员建应用 + 模板授权'],['凭证','corpid + secret，走 safeStorage']]},
+    print:{t:'打印 / 外设',s:'规划中',d:'第一个「本地 OS 型」连接器。自然语言驱动本机或局域网外设：打印、扫描等。',rows:[['实现','Windows Get-Printer + print verb'],['安全','文件过 filePathPolicy；打印前确认卡']]},
+    core:{t:'Pi Agent 运行时',s:'已上线',d:'每个会话一个 pi --mode rpc 子进程，负责模型调用、工具循环、流式输出。',rows:[['版本','Pi 1.5.1（随包）'],['权限','ask / auto / bypassPermissions 三档']]},
+    bridge:{t:'MCP 桥（连接器总线）',s:'已上线',d:'按会话把各连接器的工具装配给模型。模型只看到工具（名字 + 描述 + 参数），不关心底层是 CLI、API 还是系统命令——新连接器不需要新架构。',rows:[['命名','mcp__<连接器>__<工具>'],['审批','只读自动放行；写操作走确认闸'],['已接','search / knowledge / memory / imagegen / browser / computer']]},
+    skill:{t:'技能加载器',s:'已上线',d:'从 ~/.agents/skills 加载技能说明书，教模型怎么用各连接器。',rows:[['来源','官方技能包（wecomcli-* / dingtalk-*）+ SkillHub 集市'],['接入','技能目录落盘即生效']]},
+    'c-office':{t:'办公 CLI',s:'已上线 · v0.3.54',d:'CLI 型连接器。企业微信 wecom-cli（默认）与钉钉 dws 可切换，面板一键切换。',rows:[['企微','日程 / 待办 / 邮件 / 文档 / 微盘 / 会议 / 消息 / 表格 / PPT'],['钉钉','日程 / 待办 / 审批（只读）/ 未读 / AI 全库搜索'],['身份','企微 = 机器人；钉钉 = 本人 OAuth']]},
+    'c-kb':{t:'知识库检索',s:'已上线',d:'已接两种源：本地知识库（个人文档、本机向量检索）与平台文档（钉钉 AI 全库 / 企微文档搜索）。',rows:[['本地','knowledge MCP · 向量余弦 TopN'],['企微','wecom_doc_search（机器人级权限）'],['钉钉','dingtalk_kb_search']]},
+    'c-ragflow':{t:'RAGFlow 连接器',s:'方案已定，待立项',d:'API 型连接器。作为第三种知识源与本地库 / 平台文档并存，不做替换。',rows:[['权限','每人自己的 API Key → RAGFlow 自动按人过滤'],['检索','只用 retrieval 接口拿片段，答案仍由用户模型生成'],['上传','走 RAGFlow 文档 API，传到有权限的库'],['不做','Fundet 不维护「组织 → 知识库」映射，避免两套漂移']]},
+    'c-wecomapi':{t:'企微自建应用 API',s:'B 路线 · 方案已拍板，待立项',d:'与「企微自建应用」入口同一个东西的服务端侧：一个 API 客户端 + 若干工具注入会话。',rows:[['能拿到','审批提交 / 会议室 / 全组织推送 / 全量通讯录'],['凭证','组织级 secret，权限比 CLI 大得多，保管要严']]},
+    'c-search':{t:'联网搜索',s:'已上线',d:'Tavily / Brave / 博查 / 智谱四家，用户填自己的 Key。',rows:[['工具','mcp__search__web_search']]},
+    'c-image':{t:'生图',s:'已上线',d:'自建网关 Qwen-Image，对话里直接生图，产物落工作目录。',rows:[['工具','generate_image']]},
+    'c-mem':{t:'记忆',s:'已上线',d:'全局仓（跨会话的用户偏好）+ 项目仓（按工作目录的项目事实）。',rows:[['工具','fundet-memory MCP · 渐进式发现']]},
+    'c-auto':{t:'浏览器 / 电脑操作',s:'已上线 · 默认关',d:'没有接口的系统的兜底：托管 Chrome 或 cua-driver 直接操作界面。',rows:[['定位','兜底，正式流程不建议依赖']]},
+    'hq-skill':{t:'总部 Skill 平台',s:'规划中（待建）',d:'公司级技能分发中心：公共流程、标准 SOP、各工厂提交的技能，审核后统一上架。',rows:[['现状','Buddy 端的技能集市客户端写死指向公网 api.skillhub.cn（skillhub.ts 里一个常量）'],['自建要做的','① 把这个地址改成可配置（一处小改）② 一个协议兼容的服务端——现成的能否私有化部署待核实'],['需要','审核流、版本、按工厂的可见范围'],['下发给','所有工厂的 Buddy']]},
+    'hq-rag':{t:'总部知识库（RAGFlow）',s:'已搭建',d:'公司级制度、跨工厂通用知识。',rows:[['对接','与工厂知识库同一套 RAGFlow 连接器']]},
+    'hq-wecom':{t:'企业微信组织',s:'已有',d:'这张图按「总部与各工厂在同一个企业微信企业（同一个 corpid）」画的，这一点是假设、待确认。如果各厂各自是一个企业，自建应用就得每厂一套凭证。',rows:[['待确认','工厂是否与总部同一企业'],['自建应用','按可见范围决定哪些成员能用']]},
+    'f-a':{t:'工厂 A · 知识库服务器',s:'已搭建',d:'本厂的工艺文件、设备手册、厂内 SOP，数据不出厂。',rows:[['部署','一个工厂一台服务器，各厂同构'],['对接','RAGFlow 连接器（每人自己的 Key）']]},
+    'f-b':{t:'工厂 B · 知识库服务器',s:'已搭建',d:'与工厂 A 同构，数据互相隔离。',rows:[['对接','RAGFlow 连接器']]},
+    'f-c':{t:'工厂 C · 知识库服务器',s:'已搭建',d:'同上。',rows:[['对接','RAGFlow 连接器']]},
+    'f-up':{t:'个人知识上传',s:'随 RAGFlow 连接器',d:'员工把文档上传到本厂知识库里自己有权限的库。',rows:[['权限','由 RAGFlow 的 Key 天然收口——传不进无权限的库']]},
+    'f-skill':{t:'工厂 Skill 提交',s:'随总部平台',d:'各厂把本厂技能提交总部，审核后上架。',rows:[['建议','按工厂命名空间 + 审核状态']]},
+    'f-print':{t:'厂内设备',s:'规划中',d:'打印机、扫描仪等本机或局域网外设。',rows:[['安全','物理动作必过确认卡']]},
+    'x-mcp':{t:'MCP 型接入',s:'首选 · Fundet 零改动',d:'对方（或我们替对方）为这个 app 提供一个 MCP Server。Fundet 不需要为它写任何代码，用户在「设置 → MCP」里加一条就接入。',rows:[['对方给','MCP Server：远程 streamable-HTTP 地址，或本地 stdio 命令'],['用户做','设置 → MCP 里加一条'],['好处','一次开发，任何支持 MCP 的 Agent 都能接'],['适用','app 方有研发能力，或愿意让我们 wrap 一层']]},
+    'x-cli':{t:'CLI 型接入',s:'要写适配层 · 范式已有',d:'对方只提供命令行工具时，照办公 CLI 的做法包一层。',rows:[['对方给','CLI 可执行文件 + 登录方式 + 命令文档'],['Fundet 侧','安装器 + 登录态管理 + 技能说明书 + 命令确认闸'],['代价','每个 CLI 一套适配，进程与登录态要自己管'],['已有先例','dws（钉钉）、wecom-cli（企微）']]},
+    'x-api':{t:'API / SDK 型接入',s:'要写连接器 · 范式已有',d:'对方有 HTTP 接口文档时，在 Fundet 主进程里写一个连接器，把接口包装成 MCP 工具注入会话。',rows:[['对方给','接口文档 + 测试环境 + 凭证申请方式'],['Fundet 侧','一个 API 客户端 + 若干工具，凭据进 safeStorage'],['已有先例','RAGFlow 连接器、企微自建应用（B 路线）都属这一类']]},
+    'x-none':{t:'无接口 / 只有网页',s:'兜底',d:'老系统没有接口、也不打算开时，用浏览器 / 电脑操作去点界面。',rows:[['Fundet 侧','零改动，托管 Chrome 或 cua-driver'],['代价','慢、脆，对方改版就断——只当过渡']]}
+  };
+  var box=document.getElementById('detail');
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  document.querySelectorAll('.n').forEach(function(n){
+    n.addEventListener('click',function(){
+      document.querySelectorAll('.n').forEach(function(o){o.classList.remove('sel');});
+      n.classList.add('sel');
+      var k=n.getAttribute('data-k'),v=D[k];
+      if(!v)return;
+      var tag=n.querySelector('.tag'),cls=tag?tag.className.replace('tag','').trim():'';
+      var html='<h3>'+esc(v.t)+' <span class="tag '+cls+'">'+esc(v.s)+'</span></h3><p>'+esc(v.d)+'</p>';
+      if(v.rows&&v.rows.length){html+='<dl>'+v.rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>';}
+      box.innerHTML=html;
+      if(window.matchMedia('(max-width:900px)').matches)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
