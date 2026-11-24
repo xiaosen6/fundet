@@ -1670,6 +1670,19 @@ ${input.text}`;
     app.setLoginItemSettings({ openAtLogin: Boolean(enabled), path: process.execPath, args: [] });
   });
 
+  // 上次使用的模型选择落到主进程 settings：IM 会话默认模型解析的第二档
+  // （2026-11-24 微信 401 实报——此前只存 localStorage，主进程看不见，
+  // IM 兜底落到第一个有 key 的供应商，恰是过期的智谱直连）
+  ipcMain.handle(
+    FUNDET_INVOKE.APP_REMEMBER_MODEL,
+    async (_e, providerId: string, model: string) => {
+      if (typeof providerId !== 'string' || typeof model !== 'string') return;
+      if (!providerId.trim() || !model.trim()) return;
+      setSetting('app.lastProviderId', providerId);
+      setSetting('app.lastModel', model);
+    },
+  );
+
   ipcMain.handle(
     FUNDET_INVOKE.SEARCH_TEST,
     async (_e, query: string, engine?: SearchEngineId) => {

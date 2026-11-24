@@ -211,6 +211,7 @@ const api: FundetApi = {
   installUpdate: () => invoke(FUNDET_INVOKE.UPDATE_INSTALL),
   loginItemEnabled: () => invoke(FUNDET_INVOKE.APP_GET_LOGIN_ITEM),
   setLoginItemEnabled: (enabled) => invoke(FUNDET_INVOKE.APP_SET_LOGIN_ITEM, enabled),
+  rememberModelChoice: (providerId, model) => invoke(FUNDET_INVOKE.APP_REMEMBER_MODEL, providerId, model),
   notifyEnabledGet: () => invoke(FUNDET_INVOKE.NOTIFY_ENABLED_GET),
   notifyEnabledSet: (enabled) => invoke(FUNDET_INVOKE.NOTIFY_ENABLED_SET, enabled),
   memoryScopes: () => invoke(FUNDET_INVOKE.MEMORY_SCOPES),

@@ -25,6 +25,7 @@ import { getSetting, setSetting } from '../db/settings.js';
 import { decideIdleReclaims } from './idle-reclaim.ts';
 import { listProviders } from '../db/providers.js';
 import { hasProviderKey } from '../host/secrets.js';
+import { pickImModelDefaults } from './model-defaults.js';
 import { getHost } from '../host/pi-host.js';
 import { insertMessage } from '../db/messages.js';
 import { wireSession } from '../ipc/register.js';
@@ -95,16 +96,18 @@ function resolveWorkDir(extras?: ImInboundExtras): string {
 
 function resolveModel(): { providerId: string; model: string } {
   const providers = listProviders();
-  const savedPid = getSetting('im.providerId') ?? '';
-  const savedModel = getSetting('im.model') ?? '';
-  const preferred = providers.find((p) => p.id === savedPid) ?? providers.find((p) => hasProviderKey(p.id));
-  if (!preferred) throw new Error('还没有配置模型供应商。请先在设置 → 模型供应商填 API key。');
-  const model =
-    preferred.models.find((m) => m.id === savedModel)?.id ??
-    preferred.models.find((m) => m.enabled !== false)?.id ??
-    preferred.models[0]?.id;
-  if (!model) throw new Error('该供应商还没有模型。');
-  return { providerId: preferred.id, model };
+  // 兜底顺序（2026-11-24 微信 401 实报重排，纯判定见 model-defaults）：
+  // IM 显式配置 → 桌面端上次使用 → 第一个有 key 的供应商
+  const picked = pickImModelDefaults({
+    savedPid: getSetting('im.providerId') ?? '',
+    savedModel: getSetting('im.model') ?? '',
+    lastPid: getSetting('app.lastProviderId') ?? '',
+    lastModel: getSetting('app.lastModel') ?? '',
+    providers,
+    hasKey: hasProviderKey,
+  });
+  if (!picked) throw new Error('还没有配置模型供应商。请先在设置 → 模型供应商填 API key。');
+  return picked;
 }
 
 // ---------------------------------------------------------------------------

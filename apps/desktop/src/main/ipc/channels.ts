@@ -144,6 +144,7 @@ export const FUNDET_INVOKE = {
   PI_VERSION_INFO: 'pi:version-info',
   APP_GET_LOGIN_ITEM: 'app:get-login-item',
   APP_SET_LOGIN_ITEM: 'app:set-login-item',
+  APP_REMEMBER_MODEL: 'app:remember-model',
   NOTIFY_ENABLED_GET: 'notify:enabled-get',
   NOTIFY_ENABLED_SET: 'notify:enabled-set',
   MEMORY_SCOPES: 'memory:scopes',

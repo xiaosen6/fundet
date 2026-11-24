@@ -662,6 +662,8 @@ export interface FundetApi {
   /** 系统开机自启（打包版；dev 态恒 false 且不可开启） */
   loginItemEnabled(): Promise<boolean>;
   setLoginItemEnabled(enabled: boolean): Promise<void>;
+  /** 上次使用的模型选择同步到主进程（IM 会话默认模型解析第二档依据） */
+  rememberModelChoice(providerId: string, model: string): Promise<void>;
   findInPage(text: string, opts?: { forward?: boolean; findNext?: boolean; matchCase?: boolean }): Promise<void>;
   /** 停止搜索并清除高亮 */
   stopFindInPage(): Promise<void>;
