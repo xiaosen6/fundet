@@ -4,7 +4,7 @@
 >
 > 仓库路径：工作副本 `D:\Go\fundet-buddy`。**主远端 GitHub `xiaosen6/fundet`（remote 名 `github`，2026-09-16 起单线）；GitLab remote `origin`（172.16.56.11）已弃用但保留**——推送一律 `git push github`，别推 origin（会静默失败或断连）。**活跃分支 `main`**；`master` 是收编的落后占位历史，不要在上面开发。
 >
-> **品牌（2026-09-21 换新）**：本产品是 **Fundet**（山东未来互联科技的本地 AI 智能体）。Logo 为**红色头盔小宇航员吉祥物**（圆形透明角全套：`resources/fundet/icon.{ico,png}` + renderer favicon + `assets/logo-fundet.png`）；字标 **FunDet 斜体粗体红字**（#c8102e，三处统一：欢迎页/新会话 lockup/侧栏左上）。历史：曾用红球经纬线 logo（旧资产 `logo-raw.png`/icon.svg 还在 resources/，已不用）；曾一日改名「未灵 Weiling」后按用户拍板回退——技术标识（appId com.fundet.app / userData %APPDATA%\Fundet / GitHub 仓）从头到尾没动过，**改名类需求先看 §3.5 的 0.3.0 行**。构建系统（`shared/brand.ts` + BRAND 环境变量）保留 longma 变体分支——一切开发/构建/发版都是 Fundet，**不要动变体分支，不要用它出包**。
+> **品牌（2026-09-21 换新）**：本产品是 **Fundet**（山东道克图文的本地 AI 智能体；**模型归属 2026-12-03 变更**——由「山东未来互联 网络运维大模型」改为「山东道克图文 图文行业大模型」，系统提示词身份句 `host/system-prompt.md` 与 README 首段同步改，钉钉组织名/引导卡与记忆占位符示例/网关地址均未动）。Logo 为**红色头盔小宇航员吉祥物**（圆形透明角全套：`resources/fundet/icon.{ico,png}` + renderer favicon + `assets/logo-fundet.png`）；字标 **FunDet 斜体粗体红字**（#c8102e，三处统一：欢迎页/新会话 lockup/侧栏左上）。历史：曾用红球经纬线 logo（旧资产 `logo-raw.png`/icon.svg 还在 resources/，已不用）；曾一日改名「未灵 Weiling」后按用户拍板回退——技术标识（appId com.fundet.app / userData %APPDATA%\Fundet / GitHub 仓）从头到尾没动过，**改名类需求先看 §3.5 的 0.3.0 行**。构建系统（`shared/brand.ts` + BRAND 环境变量）保留 longma 变体分支——一切开发/构建/发版都是 Fundet，**不要动变体分支，不要用它出包**。
 >
 > 历史命名：仓库/包名大量使用 `fundet`（`@fundet/agent-core`、`window.fundet`、`FUNDET_*` IPC）——这些是本项目主命名，保持即可。
 

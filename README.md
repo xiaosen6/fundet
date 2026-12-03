@@ -1,6 +1,6 @@
 # Fundet
 
-**Fundet** 是山东未来互联科技有限公司的本地优先桌面 AI 智能体（网络运维大模型，基座模型 Fundet）：会话、技能、模型设置都在本机；模型用你自己的 Key（BYOK），不经过任何厂商云。
+**Fundet** 是山东道克图文的本地优先桌面 AI 智能体（图文行业大模型，基座模型 Fundet）：会话、技能、模型设置都在本机；模型用你自己的 Key（BYOK），不经过任何厂商云。
 
 ![Fundet](apps/desktop/resources/fundet/icon.png)
 
