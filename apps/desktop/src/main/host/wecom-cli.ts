@@ -200,34 +200,51 @@ interface WecomErrorShape {
   message?: unknown;
 }
 
-/** 输出尾部（混有提示文字时）的 `{error:{…}}`；多行美化 JSON 也认 */
-function errorJsonOf(text: string): WecomErrorShape | null {
+/**
+ * 输出尾部（混有提示文字时）从后往前找第一个「能完整解析、且 pick 认可」的 JSON 对象。
+ *
+ * 循环边界（2026-12-03 冒烟实锤）：`String.lastIndexOf(sep, -1)` 的负起点会折到串尾，
+ * 所以 idx 走到 0 后必须显式收尾。旧实现在这里写成 `lastIndexOf('{', idx - 1)`——
+ * 只要输出是以 `{` 开头又不含 `error` 的 JSON，就永远循环：企微授权过期时业务查询回
+ * `{errcode:850003, errmsg:"authorization expired…"}`，主进程启动约 9 秒后整个应用冻死
+ * （0.3.54 在带的缺陷，授权一过期必现）。
+ */
+function lastJsonObject<T>(
+  text: string,
+  pick: (obj: Record<string, unknown>) => T | null,
+): T | null {
   let idx = text.lastIndexOf('{');
-  while (idx >= 0) {
+  for (let tries = 0; idx >= 0 && tries < 50; tries++) {
     const prev = idx === 0 ? '\n' : text[idx - 1];
     if (prev === '\n' || prev === '\r' || prev === ' ') {
       const slice = text.slice(idx);
       const end = slice.lastIndexOf('}');
       if (end > 0) {
         try {
-          const parsed = JSON.parse(slice.slice(0, end + 1)) as { error?: WecomErrorShape };
-          if (parsed?.error && typeof parsed.error === 'object') return parsed.error;
+          const parsed = JSON.parse(slice.slice(0, end + 1)) as unknown;
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const hit = pick(parsed as Record<string, unknown>);
+            if (hit !== null) return hit;
+          }
         } catch {
           /* 不是完整 JSON，继续往前找 */
         }
       }
     }
-    idx = text.lastIndexOf('{', idx - 1);
+    idx = idx === 0 ? -1 : text.lastIndexOf('{', idx - 1);
   }
   return null;
 }
 
 /**
  * wecom-cli 失败输出 → 人话原因。业务错是 stdout 上的结构化 JSON
- * （`{error:{type,code,message}}`，退出码 1/2）；没有就退 stderr 尾行，兜底退出码。
+ * （`{error:{type,code,message}}`，退出码 1/2）；平台级错误没有 error 包装
+ * （`{errcode,errmsg}`）；都没有就退 stderr 尾行，兜底退出码。
  */
 export function parseWecomError(result: Pick<CliRunResult, 'code' | 'stdout' | 'stderr'>): { message: string; auth: boolean } {
-  const err = errorJsonOf(result.stdout);
+  const err = lastJsonObject(result.stdout, (obj) =>
+    obj.error && typeof obj.error === 'object' ? (obj.error as WecomErrorShape) : null,
+  );
   const message =
     typeof err?.message === 'string' && err.message.trim()
       ? err.message.trim().slice(0, 220)
@@ -242,6 +259,19 @@ export function parseWecomError(result: Pick<CliRunResult, 'code' | 'stdout' | '
       code === 893201 ||
       /AuthError|需要授权|unauthor|token expir|未授权|登录态?(?:已)?(?:失效|过期)/i.test(message);
     return { message, auth };
+  }
+  // 平台级错误（实测 1.3.4 授权过期）：`{ "errcode": 850003, "errmsg": "authorization
+  // expired, hint: […], from ip: …" }`——卡片直接显示 errmsg，用户看得出要去重新扫码
+  const platform = lastJsonObject(result.stdout, (obj) =>
+    typeof obj.errmsg === 'string' && obj.errmsg.trim()
+      ? { errcode: obj.errcode, errmsg: obj.errmsg.trim() }
+      : null,
+  );
+  if (platform) {
+    return {
+      message: platform.errmsg.slice(0, 220),
+      auth: platform.errcode === 850003 || /authoriz(?:ation|ed)|授权/i.test(platform.errmsg),
+    };
   }
   const tail = result.stderr
     .split(/\r?\n/)

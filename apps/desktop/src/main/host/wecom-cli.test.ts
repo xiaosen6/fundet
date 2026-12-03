@@ -5,6 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -98,6 +99,25 @@ describe('parseWecomLoginOutput（扫码登录 stdout）', () => {
   });
 });
 
+/**
+ * 在子进程里跑 parseWecomError 并设 8s 超时：解析一旦退化成死循环（同步循环无法被
+ * 计时器打断），这里报的是失败，而不是把测试进程整个挂死。
+ */
+function parseGuarded(result: { code: number; stdout: string; stderr: string }): { message: string; auth: boolean } {
+  const code = [
+    "const { parseWecomError } = await import('./wecom-cli.ts');",
+    `console.log(JSON.stringify(parseWecomError(${JSON.stringify(result)})));`,
+  ].join('\n');
+  const r = spawnSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e', code], {
+    cwd: import.meta.dirname,
+    timeout: 8000,
+    encoding: 'utf8',
+  });
+  assert.equal(r.error, undefined, `解析未在 8s 内返回（疑似死循环）：${r.error?.message ?? ''}`);
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout.trim()) as { message: string; auth: boolean };
+}
+
 describe('parseWecomError', () => {
   it('实测：未授权调用业务接口（美化 JSON；type 是 UnknownError，鉴权信号只在 message）', () => {
     const stdout = [
@@ -134,6 +154,33 @@ describe('parseWecomError', () => {
   it('超长消息截到 220 字', () => {
     const long = 'x'.repeat(500);
     assert.equal(parseWecomError({ code: 1, stdout: `{"error":{"message":"${long}"}}`, stderr: '' }).message.length, 220);
+  });
+
+  // 2026-12-03 冒烟实锤（0.3.54 在带）：企微授权过期后业务查询回平台级错误，没有 error 包装。
+  // 旧解析在这里死循环（lastIndexOf 负起点折回串尾），主进程启动约 9 秒后整个应用冻死。
+  // 这几种形状一律走 parseGuarded：死循环一旦复发，报的是失败而不是把测试进程挂死。
+  it('实测：授权过期（平台级 {errcode,errmsg}，无 error 包装）→ 显示 errmsg 且判鉴权失败', () => {
+    const r = parseGuarded({
+      code: 1,
+      stdout: '{ "errcode": 850003, "errmsg": "authorization expired, hint: [1796265906393612372774798], from ip: 112.36.139.168" }',
+      stderr: '',
+    });
+    assert.deepEqual(r, {
+      message: 'authorization expired, hint: [1796265906393612372774798], from ip: 112.36.139.168',
+      auth: true,
+    });
+  });
+
+  it('其它平台级错误：errmsg 原样显示，不误判鉴权', () => {
+    assert.deepEqual(parseGuarded({ code: 1, stdout: '{"errcode":45009,"errmsg":"api freq out of limit"}', stderr: '' }), {
+      message: 'api freq out of limit',
+      auth: false,
+    });
+  });
+
+  it('以 { 开头但既无 error 也无 errmsg 的 JSON → 退 stderr 尾行（不循环）', () => {
+    assert.deepEqual(parseGuarded({ code: 1, stdout: '{ "ok": false }', stderr: 'boom' }), { message: 'boom', auth: false });
+    assert.deepEqual(parseGuarded({ code: 3, stdout: '{"a":{"b":1}}', stderr: '' }), { message: '退出码 3', auth: false });
   });
 });
 
